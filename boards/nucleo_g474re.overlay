@@ -1,0 +1,65 @@
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	chosen {
+		zephyr,shell-uart = &lpuart1;
+	};
+
+	aliases {
+		tdc0 = &tdc7200;
+		pwm-start = &pwm_start_node;
+		pwm-stop = &pwm_stop_node;
+	};
+
+	/* Use pwm-leds compatible to ensure bindings are generated correctly */
+	test_signals {
+		compatible = "pwm-leds";
+		pwm_start_node: pwm_start {
+			pwms = <&pwm2 3 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+		};
+		pwm_stop_node: pwm_stop {
+			pwms = <&pwm2 2 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+		};
+	};
+};
+
+&pinctrl {
+	pwm2_ch3_pb10: pwm2_ch3_pb10 {
+		pinmux = <STM32_PINMUX('B', 10, AF1)>;
+	};
+
+	pwm2_ch2_pa1: pwm2_ch2_pa1 {
+		pinmux = <STM32_PINMUX('A', 1, AF1)>;
+	};
+
+	tim2_etr_pa0: tim2_etr_pa0 {
+		pinmux = <STM32_PINMUX('A', 0, AF1)>;
+	};
+};
+
+&timers2 {
+	//status = "okay";
+	st,prescaler = <0>;
+
+	pwm2: pwm {
+		status = "okay";
+		pinctrl-0 = <&pwm2_ch3_pb10 &pwm2_ch2_pa1 &tim2_etr_pa0>;
+		pinctrl-names = "default";
+	};
+};
+
+&spi1 {
+	status = "okay";
+	pinctrl-0 = <&spi1_sck_pa5 &spi1_miso_pa6 &spi1_mosi_pa7>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpiob 6 GPIO_ACTIVE_LOW>;
+
+	tdc7200: tdc7200@0 {
+		status = "okay";
+		compatible = "ti,tdc7200";
+		reg = <0>;
+		spi-max-frequency = <5000000>;
+		en-gpios = <&gpioc 7 (GPIO_PULL_UP | GPIO_ACTIVE_HIGH)>;
+		int-gpios = <&gpioa 9 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+	};
+};

@@ -1,0 +1,16 @@
+description: Texas Instruments TDC7200 Time-to-Digital Converter
+
+compatible: "ti,tdc7200"
+
+include: [spi-device.yaml]
+
+properties:
+  en-gpios:
+    type: phandle-array
+    required: true
+    description: Enable GPIO pin
+
+  int-gpios:
+    type: phandle-array
+    required: true
+    description: Interrupt GPIO pin

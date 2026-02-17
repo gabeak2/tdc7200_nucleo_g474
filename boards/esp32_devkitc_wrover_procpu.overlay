@@ -1,0 +1,25 @@
+/ {
+	chosen {
+		zephyr,shell-uart = &uart0;
+	};
+
+	aliases {
+		tdc0 = &tdc7200;
+	};
+};
+
+&spi2 {
+	status = "okay";
+	pinctrl-0 = <&spim2_default>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+
+	tdc7200: tdc7200@0 {
+		status = "okay";
+		compatible = "ti,tdc7200";
+		reg = <0>;
+		spi-max-frequency = <20000000>;
+		en-gpios = <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_HIGH)>;
+		int-gpios = <&gpio0 16 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+	};
+};
