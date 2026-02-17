@@ -456,7 +456,8 @@ static void display_measurement(const struct shell *sh)
 				tdc_read_reg(REG_TIME2, &time2, 3);
 				
 				// CLOCK_COUNT is stored in upper 18 bits of 24-bit register
-				clock_count1 = clock_count1 >> 6;
+				// No it is not!!!! Do not bit shift
+				clock_count1 = clock_count1 & 0x00FFFF;
 				
 				shell_print(sh, "CLOCK_COUNT1: %u, TIME2: 0x%06X (%u)", 
 				            clock_count1, time2, time2);
@@ -496,10 +497,10 @@ static void display_measurement(const struct shell *sh)
 		
 		// Check interrupt status for error conditions
 		// Display warnings after calculation to show partial results
-		if (int_status & 0x08) {
+		if (int_status & 0x02) {
 			shell_warn(sh, "WARNING: Coarse counter overflow!");
 		}
-		if (int_status & 0x10) {
+		if (int_status & 0x04) {
 			shell_warn(sh, "WARNING: Clock counter overflow!");
 		}
 	} else {
@@ -537,7 +538,7 @@ static void display_measurement(const struct shell *sh)
 				uint32_t clock_count1, time2;
 				tdc_read_reg(REG_CLOCK_COUNT1, &clock_count1, 3);
 				tdc_read_reg(REG_TIME2, &time2, 3);
-				clock_count1 = clock_count1 >> 6;
+				clock_count1 = clock_count1 & 0x00FFFF;
 				
 				uint64_t time1_ps = ((uint64_t)time1 * norm_lsb_ps_x1000) / 1000;
 				uint64_t clock_ps = (uint64_t)clock_count1 * TDC_PERIOD_PS;
